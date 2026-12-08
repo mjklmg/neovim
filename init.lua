@@ -22,7 +22,9 @@ vim.o.winborder = "rounded"
 vim.pack.add({
 	{src="https://github.com/neovim/nvim-lspconfig"},
 	{src="https://github.com/mason-org/mason.nvim"},
-	{src="https://github.com/nvim-treesitter/nvim-treesitter"}
+	{src="https://github.com/nvim-treesitter/nvim-treesitter"},
+	{src="https://github.com/nvim-mini/mini.nvim"},
+	{src="https://github.com/blazkowolf/gruber-darker.nvim"},
 })
 
 require("nvim-treesitter").setup()
@@ -33,10 +35,20 @@ vim.api.nvim_create_autocmd('FileType', {
   callback = function() vim.treesitter.start() end,
 })
 
-vim.cmd.colorscheme("habamax")
+require("gruber-darker").setup({
+	bold = true,
+	italic = {false},
+})
+vim.cmd.colorscheme("gruber-darker")
 
 require("mason").setup({})
 vim.lsp.enable({"lua_ls", "clangd"}) -- :MasonInstall lua-language-server clangd
+
+require("mini.pick").setup({});
+vim.keymap.set("n", "<leader>ff", "<CMD>Pick files<CR>")
+vim.keymap.set("n", "<leader>fg", "<CMD>Pick grep_live<CR>")
+vim.keymap.set("n", "<leader>fh", "<CMD>Pick help<CR>")
+vim.keymap.set("n", "<leader>fb", "<CMD>Pick buffers<CR>")
 
 vim.keymap.set("n", "<leader>q", "<CMD>:bd!<CR>")
 vim.keymap.set("n", "[d", vim.diagnostic.goto_prev)
@@ -48,9 +60,23 @@ vim.keymap.set("v", "<leader>y", '"+y')
 vim.keymap.set("n", "<Tab>", '<C-w>w')
 vim.keymap.set("t", "<Esc>", "<C-\\><C-n>")
 vim.keymap.set("n", "<ESC>", "<CMD>nohls<CR>");
-vim.keymap.set("n", "-", "<CMD>Ex<CR>");
+vim.keymap.set("n", "-", "<CMD>Lexplore<CR>");
 
 -- bultin autocompletion, its kinda limited but works
 vim.opt.autocomplete = true
 vim.opt.complete:append('o')
 vim.opt.completeopt = {'menuone', 'noselect'}
+
+vim.api.nvim_create_autocmd('LspAttach', {
+  callback = function(e)
+    local client = assert(vim.lsp.get_client_by_id(e.data.client_id))
+    if client:supports_method('textDocument/completion') then
+      vim.lsp.completion.enable(true, client.id, e.buf, { autotrigger = true})
+    end
+  end
+})
+
+-- file tree builtin
+vim.g.netrw_liststyle = 3
+vim.g.netrw_banner = 0
+vim.g.netrw_winsize = 16
