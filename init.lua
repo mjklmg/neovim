@@ -24,22 +24,25 @@ vim.pack.add({
 	{src="https://github.com/mason-org/mason.nvim"},
 	{src="https://github.com/nvim-treesitter/nvim-treesitter"},
 	{src="https://github.com/nvim-mini/mini.nvim"},
-	{src="https://github.com/blazkowolf/gruber-darker.nvim"},
 })
 
 require("nvim-treesitter").setup()
 require("nvim-treesitter").install({'lua', 'c'})
 
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = { 'lua', 'c' },
-  callback = function() vim.treesitter.start() end,
-})
+-- no treesitter highlight
+-- vim.api.nvim_create_autocmd('FileType', {
+--   pattern = { 'lua', 'c' },
+--   callback = function() vim.treesitter.start() end,
+-- })
 
-require("gruber-darker").setup({
-	bold = true,
-	italic = {false},
-})
-vim.cmd.colorscheme("gruber-darker")
+vim.cmd.colorscheme("habamax")
+-- tansparency
+vim.cmd [[
+  highlight Normal guibg=none
+  highlight NonText guibg=none
+  highlight Normal ctermbg=none
+  highlight NonText ctermbg=none
+]]
 
 require("mason").setup({})
 vim.lsp.enable({"lua_ls", "clangd"}) -- :MasonInstall lua-language-server clangd
@@ -70,6 +73,7 @@ vim.opt.completeopt = {'menuone', 'noselect'}
 vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(e)
     local client = assert(vim.lsp.get_client_by_id(e.data.client_id))
+	client.server_capabilities.semanticTokensProvider = nil -- disables lsp colorization
     if client:supports_method('textDocument/completion') then
       vim.lsp.completion.enable(true, client.id, e.buf, { autotrigger = true})
     end
